@@ -8,25 +8,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout gibMacOS
+      - name: Checkout macadmin-scripts
         run: |
-          git clone https://github.com/corpnewt/gibMacOS.git
-          cd gibMacOS
+          git clone https://github.com/grahampugh/macadmin-scripts.git
+          cd macadmin-scripts
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.x'
 
-      - name: Download High Sierra (10.13.6) Packages
+      - name: Install dependencies
         run: |
-          cd gibMacOS
-          python3 gibMacOS.py -p Mac-7BA5B2D9E42DDD94 download
+          python3 -m pip install xar
 
-      - name: Zip High Sierra Downloads
+      - name: Download High Sierra (10.13.6)
+        run: |
+          cd macadmin-scripts
+          # Downloads High Sierra 10.13.6 packages directly from Apple catalog
+          python3 installinstallmacos.py --os 10.13.6 --raw --ignore-os-check
+
+      - name: Zip Installer Packages
         run: |
           mkdir output
-          zip -r output/HighSierra_Full_Installer.zip gibMacOS/"macOS Downloads"
+          zip -r output/HighSierra_Full_Installer.zip macadmin-scripts/content
 
       - name: Upload Installer as Artifact
         uses: actions/upload-artifact@v4
