@@ -1,0 +1,38 @@
+name: Download Full High Sierra Installer
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download-full-installer:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout gibMacOS
+        uses: actions/checkout@v4
+
+      - name: Clone gibMacOS Repo
+        run: |
+          git clone https://github.com/corpnewt/gibMacOS.git
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Run gibMacOS Full Installer Download
+        run: |
+          cd gibMacOS
+          # Fetch full public release packages for 10.13.6
+          python3 gibMacOS.py -d -c publicrelease -m 10.13.6
+
+      - name: Zip High Sierra Packages
+        run: |
+          mkdir output
+          zip -r output/HighSierra_Full_Installer.zip gibMacOS/"macOS Downloads"
+
+      - name: Upload Installer as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HighSierra_Full_Installer
+          path: output/HighSierra_Full_Installer.zip
