@@ -1,0 +1,30 @@
+name: Download macOS High Sierra Recovery
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout OpenCorePkg
+        run: |
+          git clone https://github.com/acidanthera/OpenCorePkg.git
+          cd OpenCorePkg/Utilities/macrecovery
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Run MacRecovery Script
+        run: |
+          cd OpenCorePkg/Utilities/macrecovery
+          python3 macrecovery.py -b Mac-7BA5B2D9E42DDD94 -m 00000000000J80300 download
+
+      - name: Upload Recovery Files as Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: com.apple.recovery.boot
+          path: OpenCorePkg/Utilities/macrecovery/com.apple.recovery.boot/
