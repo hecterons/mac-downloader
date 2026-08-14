@@ -1,0 +1,26 @@
+name: Fetch Offline High Sierra DMG
+
+on:
+  workflow_dispatch:
+
+jobs:
+  download-dmg:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download High Sierra DMG
+        run: |
+          mkdir output
+          # Downloads full offline High Sierra 10.13.6 DMG from direct mirror
+          curl -L -o output/HighSierra_10.13.6.dmg "https://archive.org/download/mac-os-high-sierra-10.13.6-installer/macOS.High.Sierra.10.13.6.dmg"
+
+      - name: Zip DMG File
+        run: |
+          cd output
+          zip -r HighSierra_DMG.zip HighSierra_10.13.6.dmg
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HighSierra_Full_Offline_DMG
+          path: output/HighSierra_DMG.zip
